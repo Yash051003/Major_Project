@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Fault Detection System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <!-- Hero Section -->
+        <div class="card shadow-lg mb-4 bg-gradient">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-bolt fa-5x text-warning mb-3"></i>
+                <h1 class="display-4 mb-3">Power Microgrid Fault Detection</h1>
+                <p class="lead mb-4">
+                    AI-powered system for detecting faults in power microgrid circuits using deep learning
+                </p>
+                <a href="{% url 'predictor:predict' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-play-circle"></i> Start Prediction
+                </a>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card h-100 text-center shadow-sm">
+                    <div class="card-body">
+                        <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">AI-Powered</h5>
+                        <p class="card-text">Neural network model trained on microgrid data</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center shadow-sm">
+                    <div class="card-body">
+                        <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Real-time Analysis</h5>
+                        <p class="card-text">Instant fault detection and visualization</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center shadow-sm">
+                    <div class="card-body">
+                        <i class="fas fa-shield-alt fa-3x text-info mb-3"></i>
+                        <h5 class="card-title">High Accuracy</h5>
+                        <p class="card-text">96%+ accuracy in fault classification</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Predictions -->
+        {% if recent_predictions %}
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-history"></i> Recent Predictions</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Result</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pred in recent_predictions %}
+                            <tr>
+                                <td>{{ pred.timestamp|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if pred.prediction_result == 'Ideal' %}bg-success
+                                        {% else %}bg-danger{% endif %}">
+                                        {{ pred.prediction_result }}
+                                    </span>
+                                </td>
+                                <td>{{ pred.confidence|floatformat:2 }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- How It Works -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> How It Works</h5>
+            </div>
+            <div class="card-body">
+                <ol class="mb-0">
+                    <li class="mb-2"><strong>Enter Data:</strong> Input current and power loss values for all three circuits</li>
+                    <li class="mb-2"><strong>AI Analysis:</strong> Neural network processes the data and compares with ideal conditions</li>
+                    <li class="mb-2"><strong>Get Results:</strong> Receive fault detection results with confidence scores</li>
+                    <li class="mb-0"><strong>View Insights:</strong> Understand the analysis through visualizations and explanations</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

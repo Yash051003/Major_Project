@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+
+{% block title %}Result - Fault Detection System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <!-- Prediction Result Card -->
+        <div class="card shadow-lg mb-4">
+            <div class="card-header 
+                {% if result.prediction == 'Ideal' %}bg-success
+                {% else %}bg-danger{% endif %} text-white">
+                <h3 class="mb-0">
+                    <i class="fas 
+                        {% if result.prediction == 'Ideal' %}fa-check-circle
+                        {% else %}fa-exclamation-triangle{% endif %}">
+                    </i> 
+                    Prediction Result
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-6 text-center">
+                        <h1 class="display-3 mb-3
+                            {% if result.prediction == 'Ideal' %}text-success
+                            {% else %}text-danger{% endif %}">
+                            {{ result.prediction }}
+                        </h1>
+                        <div class="progress mb-3" style="height: 30px;">
+                            <div class="progress-bar 
+                                {% if result.confidence >= 80 %}bg-success
+                                {% elif result.confidence >= 60 %}bg-warning
+                                {% else %}bg-danger{% endif %}" 
+                                role="progressbar" 
+                                style="width: {{ result.confidence }}%">
+                                <strong>{{ result.confidence|floatformat:2 }}% Confidence</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <canvas id="probabilityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Explanation Card -->
+        <div class="card shadow-lg mb-4">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-info-circle"></i> Detailed Analysis</h4>
+            </div>
+            <div class="card-body">
+                {{ explanation|safe }}
+            </div>
+        </div>
+
+        <!-- Input Data Card -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="fas fa-database"></i> Input Data</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <h6 class="text-primary"><i class="fas fa-plug"></i> Circuit 1</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Current:</strong> {{ input_data.current_1 }}</li>
+                            <li><strong>Power Loss:</strong> {{ input_data.p_l_1 }}</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <h6 class="text-primary"><i class="fas fa-plug"></i> Circuit 2</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Current:</strong> {{ input_data.current_2 }}</li>
+                            <li><strong>Power Loss:</strong> {{ input_data.p_l_2 }}</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <h6 class="text-primary"><i class="fas fa-plug"></i> Circuit 3</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Current:</strong> {{ input_data.current_3 }}</li>
+                            <li><strong>Power Loss:</strong> {{ input_data.p_l_3 }}</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <h6 class="text-success"><i class="fas fa-star"></i> Ideal Values</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Current Ideal:</strong> {{ input_data.current_ideal }}</li>
+                            <li><strong>Power Loss Ideal:</strong> {{ input_data.p_l_ideal }}</li>
+                            <li><strong>Time:</strong> {{ input_data.time_value }}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Chart -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Circuit Comparison</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="comparisonChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-grid gap-2 d-md-flex justify-content-md-center mb-4">
+            <a href="{% url 'predictor:predict' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-redo"></i> New Prediction
+            </a>
+            <a href="{% url 'predictor:home' %}" class="btn btn-outline-secondary btn-lg">
+                <i class="fas fa-home"></i> Home
+            </a>
+            <button onclick="window.print()" class="btn btn-outline-info btn-lg">
+                <i class="fas fa-print"></i> Print Report
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Probability Distribution Chart
+    const probData = {{ probabilities_json|safe }};
+    const ctxProb = document.getElementById('probabilityChart').getContext('2d');
+    new Chart(ctxProb, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(probData),
+            datasets: [{
+                data: Object.values(probData),
+                backgroundColor: [
+                    'rgba(40, 167, 69, 0.8)',
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(220, 53, 69, 0.8)',
+                    'rgba(23, 162, 184, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(40, 167, 69, 1)',
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(220, 53, 69, 1)',
+                    'rgba(23, 162, 184, 1)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                title: {
+                    display: true,
+                    text: 'Probability Distribution'
+                }
+            }
+        }
+    });
+
+    // Comparison Chart
+    const inputData = {
+        current: [
+            {{ input_data.current_1 }},
+            {{ input_data.current_2 }},
+            {{ input_data.current_3 }},
+            {{ input_data.current_ideal }}
+        ],
+        powerLoss: [
+            {{ input_data.p_l_1 }},
+            {{ input_data.p_l_2 }},
+            {{ input_data.p_l_3 }},
+            {{ input_data.p_l_ideal }}
+        ]
+    };
+
+    const ctxComp = document.getElementById('comparisonChart').getContext('2d');
+    new Chart(ctxComp, {
+        type: 'bar',
+        data: {
+            labels: ['Circuit 1', 'Circuit 2', 'Circuit 3', 'Ideal'],
+            datasets: [
+                {
+                    label: 'Current (A)',
+                    data: inputData.current,
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 2,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Power Loss (W)',
+                    data: inputData.powerLoss,
+                    backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    borderWidth: 2,
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Current (A)'
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'Power Loss (W)'
+                    },
+                    grid: {
+                        drawOnChartArea: false
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    position: 'top'
+                },
+                title: {
+                    display: true,
+                    text: 'Circuit Values Comparison'
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

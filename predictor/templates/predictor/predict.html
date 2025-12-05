@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}Predict - Fault Detection System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow-lg">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0"><i class="fas fa-calculator"></i> Fault Detection Prediction</h3>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4">
+                    Enter the current and power loss values for all three circuits along with ideal values to detect any faults in the microgrid system.
+                </p>
+
+                <form method="post" id="predictionForm">
+                    {% csrf_token %}
+                    
+                    <!-- Circuit 1 -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="fas fa-plug"></i> Circuit 1</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">{{ form.current_1.label }}</label>
+                                    {{ form.current_1 }}
+                                    {% if form.current_1.errors %}
+                                        <div class="text-danger">{{ form.current_1.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">{{ form.p_l_1.label }}</label>
+                                    {{ form.p_l_1 }}
+                                    {% if form.p_l_1.errors %}
+                                        <div class="text-danger">{{ form.p_l_1.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Circuit 2 -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="fas fa-plug"></i> Circuit 2</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">{{ form.current_2.label }}</label>
+                                    {{ form.current_2 }}
+                                    {% if form.current_2.errors %}
+                                        <div class="text-danger">{{ form.current_2.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">{{ form.p_l_2.label }}</label>
+                                    {{ form.p_l_2 }}
+                                    {% if form.p_l_2.errors %}
+                                        <div class="text-danger">{{ form.p_l_2.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Circuit 3 -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="fas fa-plug"></i> Circuit 3</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">{{ form.current_3.label }}</label>
+                                    {{ form.current_3 }}
+                                    {% if form.current_3.errors %}
+                                        <div class="text-danger">{{ form.current_3.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">{{ form.p_l_3.label }}</label>
+                                    {{ form.p_l_3 }}
+                                    {% if form.p_l_3.errors %}
+                                        <div class="text-danger">{{ form.p_l_3.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ideal Values -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="fas fa-star"></i> Ideal Values</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ form.current_ideal.label }}</label>
+                                    {{ form.current_ideal }}
+                                    {% if form.current_ideal.errors %}
+                                        <div class="text-danger">{{ form.current_ideal.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ form.p_l_ideal.label }}</label>
+                                    {{ form.p_l_ideal }}
+                                    {% if form.p_l_ideal.errors %}
+                                        <div class="text-danger">{{ form.p_l_ideal.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ form.time_value.label }}</label>
+                                    {{ form.time_value }}
+                                    {% if form.time_value.errors %}
+                                        <div class="text-danger">{{ form.time_value.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-search"></i> Detect Fault
+                        </button>
+                        <a href="{% url 'predictor:home' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sample Data -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Sample Data</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Ideal Condition Example:</strong></p>
+                <code>Current 1: 8.858, P_L 1: 492.0, Current 2: 5.249, P_L 2: 1093.0, Current 3: 1.969, P_L 3: 1640, Current Ideal: 0.00009465, P_L Ideal: 1968, Time: 1</code>
+                
+                <p class="mb-2 mt-3"><strong>Fault Condition Example:</strong></p>
+                <code>Current 1: 33.960, P_L 1: 1886.0, Current 2: 20.120, P_L 2: 4191.0, Current 3: 7.544, P_L 3: 6286, Current Ideal: -0.0002698, P_L Ideal: 7543, Time: 19</code>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
